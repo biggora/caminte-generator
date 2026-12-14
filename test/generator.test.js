@@ -1601,6 +1601,13 @@ describe('CLI End-to-End (bin/cjs)', function () {
 
     it('installs dependencies and serves /health over HTTP (Express 5)', function () {
       this.timeout(420000);
+      // caminte@0.4.1 on npm is the code of 2018 and calls util.isError, which
+      // Node.js 24 does not have: the application it generates cannot start there
+      // until the core is published again. CAMINTE_CORE names a checkout of the
+      // core that the application gets instead (the continuous integration does that).
+      if (!process.env.CAMINTE_CORE && Number(process.versions.node.split('.')[0]) >= 24) {
+        this.skip('the published caminte 0.4.1 cannot run on Node.js 24; set CAMINTE_CORE to a checkout of the core');
+      }
 
       // Scrub npm lifecycle env vars inherited from the outer `npm test` run:
       // npm_config_* leakage (e.g. npm_config_allow_scripts) makes the inner
@@ -1633,6 +1640,30 @@ describe('CLI End-to-End (bin/cjs)', function () {
       // Install the generated package exactly as prescribed
       var install = runNpm('install --ignore-scripts --no-audit --no-fund');
       expect(install.status, 'npm install failed:\n' + (install.stderr || install.stdout)).to.equal(0);
+
+      // CAMINTE_CORE names a checkout of the core that replaces the published
+      // package. It is packed and installed as the published package would be: a
+      // link to the folder would bring the node_modules of that checkout into
+      // the tree of the application.
+      var core = process.env.CAMINTE_CORE && path.resolve(process.env.CAMINTE_CORE);
+      if (core) {
+        var pack = cp.spawnSync((process.env.CAMINTE_NPM || 'npm') + ' pack --ignore-scripts ' + JSON.stringify(core), {
+          cwd: tmpRoot,
+          encoding: 'utf-8',
+          env: npmEnv,
+          timeout: 120000,
+          shell: true
+        });
+        expect(pack.status, 'npm pack of the core failed:\n' + (pack.stderr || pack.stdout)).to.equal(0);
+        var corePkg = JSON.parse(fs.readFileSync(path.join(core, 'package.json'), 'utf8'));
+        var tarball = path.join(tmpRoot, corePkg.name.replace('@', '').replace('/', '-') + '-' + corePkg.version + '.tgz');
+        expect(fs.existsSync(tarball), 'npm pack did not write ' + tarball).to.equal(true);
+        var swap = runNpm('install --no-save --ignore-scripts --no-audit --no-fund ' + JSON.stringify(tarball));
+        expect(swap.status, 'npm install of the core failed:\n' + (swap.stderr || swap.stdout)).to.equal(0);
+        // the application must really have that core, not the published one
+        var installed = path.join(appDir, 'node_modules', 'caminte', 'lib', 'schema.js');
+        expect(fs.readFileSync(installed, 'utf8')).to.equal(fs.readFileSync(path.join(core, 'lib', 'schema.js'), 'utf8'));
+      }
 
       // --ignore-scripts skips the sqlite3 native prebuilt download, fetch it
       var rebuild = runNpm('rebuild sqlite3');

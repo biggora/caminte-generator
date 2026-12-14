@@ -47,6 +47,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # the published caminte 0.4.1 cannot run on Node.js 24: the application
+      # the end-to-end test starts gets the core of its repository
+      - name: Checkout the caminte core
+        uses: actions/checkout@v4
+        with:
+          repository: biggora/caminte
+          path: caminte-core
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -58,3 +66,5 @@ jobs:
 
       - name: Test
         run: npm test
+        env:
+          CAMINTE_CORE: caminte-core

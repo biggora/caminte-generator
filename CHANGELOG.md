@@ -43,7 +43,10 @@ release on npm is 1.0.4 (2016-07-03); everything below comes after it.
   and this file.
 - The tests: 198 (`npm test`). The end-to-end test installs and starts a
   generated application; it runs npm from the PATH, or the command named by
-  the environment variable `CAMINTE_NPM` when that is set.
+  the environment variable `CAMINTE_NPM` when that is set. `CAMINTE_CORE`
+  names a checkout of the core for the application it starts; the published
+  `caminte@0.4.1` cannot run on Node.js 24, so the test is skipped there
+  without it.
 
 ### Removed
 
