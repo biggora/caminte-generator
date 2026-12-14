@@ -21,8 +21,9 @@ module.exports = {
      **/
     'index': function(req, res, next) {
         var Model = req.model;
-        var sort = req.query.sort || req.body.sort;
-        var search = req.query.search || req.body.search;
+        // Express 5 leaves req.body undefined when no body was parsed
+        var sort = req.query.sort || (req.body || {}).sort;
+        var search = req.query.search || (req.body || {}).search;
         var query = req.method === 'POST' ? req.body : req.query;
         var skip = req.query.skip ? parseInt(req.query.skip) - 1 : 0;
         var limit = req.query.limit ? parseInt(req.query.limit) : 20;
@@ -153,7 +154,7 @@ module.exports = {
                     }
                     item.updateAttributes(filtered, function(err) {
                         if (err) {
-                            res[req.format.toString()](400, {
+                            res.status(400)[req.format.toString()]({
                                 error: err
                             });
                             return false;
@@ -246,9 +247,9 @@ module.exports = {
         var Model = req.model;
         Model.destroyAll(function(err) {
             if (err) {
-                res[req.format.toString()]('There was an error deleting the users! ' + err.join(', \n'));
+                res.status(400)[req.format.toString()]({error: 'There was an error deleting the users! ' + err.join(', \n')});
             } else {
-                res[req.format.toString()]('Items deleted!');
+                res.status(200)[req.format.toString()]({message: 'Items deleted!'});
             }
         });
     }

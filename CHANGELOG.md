@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+The version in `package.json` was not raised with these changes. The last
+release on npm is 1.0.4 (2016-07-03); everything below comes after it.
+
+### Added
+
+- `--typescript` (`-T`): TypeScript model definitions in `models/*.ts`,
+  compiled in place with `npm run build:models`; the application itself stays
+  JavaScript
+- `--docker` (`-D`): a `Dockerfile` and a `docker-compose.yml` in the
+  generated application
+- `.env` and `.env.example` in the generated application, with the settings
+  of the chosen database
+- `--pug` (`-P`): pug templates (`--jade` is kept as a hidden alias of it)
+- A `/health` route in the generated application
+- Validation of application names, model names, field names and paths
+  (`lib/validator.js`) and a registry of the adapters (`lib/adapters.js`):
+  an unknown adapter or an invalid api prefix is refused with a clear
+  message and a non-zero exit code
+
+### Changed
+
+- The generated application targets Express 5
+- The ignore file of the generated application is kept as
+  `templates/js/_gitignore` and written as `.gitignore`. npm leaves a file
+  named `.gitignore` out of a package, so the installed generator could not
+  find it: the application it generated lacked `.gitignore`,
+  `.gitattributes`, `.env` and `config/`, and the generator still exited
+  with code 0.
+- Node.js 18 or newer (`engines.node` is `>=18.0.0`). Working on the
+  repository needs Node.js 20.19 or newer.
+- ESLint 10 with a flat config and `npm run lint`; workflows on GitHub
+  Actions for the tests and for the release on a tag `v*`; Dependabot.
+- A `files` whitelist: the package contains `bin/`, `lib/`, `templates/`
+  and this file.
+- The tests: 198 (`npm test`). The end-to-end test installs and starts a
+  generated application; it runs npm from the PATH, or the command named by
+  the environment variable `CAMINTE_NPM` when that is set.
+
+### Removed
+
+- The jade templates (replaced by pug) and the `.jshintrc` template of the
+  generated application
+
+## [1.0.4] - 2016-07-03
+
+The last release on npm before this changelog was kept; the commit history
+of the repository says what it changed.
+
+## [1.0.0] - 2016-06-19
+
+First release of the generator.
+
+[Unreleased]: https://github.com/biggora/caminte-generator/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/biggora/caminte-generator/releases/tag/v1.0.0

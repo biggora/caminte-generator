@@ -1,42 +1,50 @@
 /**
- *  Order tests
+ *  Test runner
  *
- *  Created by create caminte-cli script
+ *  Created by caminte-generator
  *  App based on CaminteJS
  *  CaminteJS homepage http://www.camintejs.com
  **/
 
 if (!process.env.NODE_ENV) {
-    process.env.NODE_ENV = 'test';
+  process.env.NODE_ENV = 'test';
 }
 
-var fs = require('fs');
+const fs = require('fs');
+const path = require('path');
 global.app = require('../app');
 
-var onlyJs = function(file) {
-    return /\.js$/.test(file);
+const onlyJs = function (file) {
+  return /\.js$/.test(file);
 };
 
 /* start app */
-app.listen(3000);
+const port = process.env.TEST_PORT || 3001;
+app.listen(port);
 
 /* units tests */
-var units = fs.readdirSync(__dirname+'/units').filter(onlyJs);
-
-units.forEach(function(unit){
+const unitsDir = path.join(__dirname, 'units');
+if (fs.existsSync(unitsDir)) {
+  const units = fs.readdirSync(unitsDir).filter(onlyJs);
+  units.forEach(function (unit) {
     require('./units/' + unit);
-});
+  });
+}
 
 /* models tests */
-var models = fs.readdirSync(__dirname+'/models').filter(onlyJs);
-
-models.forEach(function(model){
+const modelsDir = path.join(__dirname, 'models');
+if (fs.existsSync(modelsDir)) {
+  const models = fs.readdirSync(modelsDir).filter(onlyJs);
+  models.forEach(function (model) {
     require('./models/' + model);
-});
+  });
+}
 
 /* routes tests */
-var routes = fs.readdirSync(__dirname+'/routes').filter(onlyJs);
-
-routes.forEach(function(route){
+const routesDir = path.join(__dirname, 'routes');
+if (fs.existsSync(routesDir)) {
+  const routes = fs.readdirSync(routesDir).filter(onlyJs);
+  routes.forEach(function (route) {
     require('./routes/' + route);
-});
+  });
+}

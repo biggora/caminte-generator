@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - '${PORT:-3000}:3000'
+    env_file:
+      - .env
+{db_depends}    restart: unless-stopped
+{db_service}{volumes_section}

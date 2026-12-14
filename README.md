@@ -1,5 +1,5 @@
-[![Dependency Status](https://gemnasium.com/biggora/caminte-generator.png)](https://gemnasium.com/biggora/caminte-generator)
-[![NPM version](https://badge.fury.io/js/caminte-generator.png)](http://badge.fury.io/js/caminte-generator)
+[![CI](https://github.com/biggora/caminte-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/biggora/caminte-generator/actions/workflows/ci.yml)
+[![NPM version](https://badge.fury.io/js/caminte-generator.svg)](https://badge.fury.io/js/caminte-generator)
 ## CaminteJS RestFul server
 
   Fast, unopinionated, minimalist restful server for [node](http://nodejs.org/) and [express](http://expressjs.com/) based on [caminte orm](http://www.camintejs.com/).
@@ -94,19 +94,25 @@
     -h, --help                  output usage information
     -V, --version               output the version number
     -i, --init <appname>        create caminte application
-    -p, --prefix <prefix>       api url prefix defaults v1
-    -g, --generate <modelname]  generate data model
+    -p, --prefix <prefix>       api url prefix (defaults to "api")
+    -g, --generate <modelname>  generate data model
     -s, --server                runs caminte server
-    -a, --adapter               database adapter (mysql|redis|etc...)
-    -j, --jade                  add jade engine support (defaults to ejs)
+    -a, --adapter <adapter>     database adapter (mysql|redis|etc...) (defaults to "sqlite3")
+    -P, --pug                   add pug engine support (defaults to ejs)
     -H, --hogan                 add hogan.js engine support
     -c, --css <engine>          add css <engine> support (less|stylus|compass) (defaults to plain css)
+    -T, --typescript            generate TypeScript model definitions (compiled in place with "npm run build:models")
+    -D, --docker                add Docker support (Dockerfile, docker-compose.yml)
     -f, --force                 force on non-empty directory
+
+The generated application also gets a `.env` file with the settings of the
+chosen database, a `.gitignore`, a `.gitattributes` and a `/health` route.
+Node.js 18 or newer is needed.
 
 ### Examples
 
     # create new restful application
-    $ cjs -i Test -a mysql -j
+    $ cjs -i Test -a mysql --pug
 
     # create model
     $ cjs -g Post active:bool name:string desc:text created:date

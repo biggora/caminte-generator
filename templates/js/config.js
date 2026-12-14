@@ -7,38 +7,38 @@
  **/
 
 module.exports = {
-    port : 3000,
-    debug : false,
-    autoupdate : true,    
-    db: {
-        production: {
-            driver: "{driver}",
-            host: "127.0.0.1",
-            port: "{port}",
-            // username: "test",
-            // password: "test",
-            database: "{database}" //, pool : true
-        },
-        development: {
-            driver: "{driver}",
-            host: "127.0.0.1",
-            port: "{port}",
-            // username: "test",
-            // password: "test",
-            database: "{database}_dev"
-        },
-        test: {
-            driver: "{driver}",
-            host: "127.0.0.1",
-            port: "{port}",
-            // username: "test",
-            // password: "test",
-            database: "{database}_test"
-        }
+  port: parseInt(process.env.PORT, 10) || 3000,
+  debug: process.env.DEBUG_MODE === 'true' || false,
+  autoupdate: true,
+  db: {
+    production: {
+      driver: process.env.DB_DRIVER || '{driver}',
+      host: process.env.DB_HOST || '127.0.0.1',
+      port: parseInt(process.env.DB_PORT, 10) || {port},
+      username: process.env.DB_USER || '',
+      password: process.env.DB_PASS || '',
+      database: process.env.DB_NAME || '{database}'
     },
-    parser: {
-        encoding: "utf-8",
-        keepExtensions: true,
-        uploadDir: __dirname + '/../uploads'
+    development: {
+      driver: process.env.DB_DRIVER || '{driver}',
+      host: process.env.DB_HOST || '127.0.0.1',
+      port: parseInt(process.env.DB_PORT, 10) || {port},
+      username: process.env.DB_USER || '',
+      password: process.env.DB_PASS || '',
+      database: process.env.DB_NAME || '{database}_dev'
+    },
+    test: {
+      driver: process.env.DB_DRIVER || '{driver}',
+      host: process.env.DB_HOST || '127.0.0.1',
+      port: parseInt(process.env.DB_PORT, 10) || {port},
+      username: process.env.DB_USER || '',
+      password: process.env.DB_PASS || '',
+      database: process.env.DB_NAME || '{database}_test'
     }
+  },
+  parser: {
+    encoding: 'utf-8',
+    keepExtensions: true,
+    uploadDir: __dirname + '/../uploads'
+  }
 };

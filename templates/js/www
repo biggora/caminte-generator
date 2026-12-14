@@ -1,11 +1,32 @@
 #!/usr/bin/env node
-var debug = require('debug')('{app}');
-var config = require('../config');
-var app = require('../app');
+const debug = require('debug')('{app}');
+const config = require('../config');
+const app = require('../app');
 
-app.set('port', process.env.PORT || config.port);
+const port = process.env.PORT || config.port;
+app.set('port', port);
 
-var server = app.listen(app.get('port'), function() {
-  debug('Caminte listening on port ' + server.address().port);
-  if(config.debug) console.log('Caminte server listening on port ' + server.address().port);
+app.on('configured', function () {
+  const server = app.listen(port, function () {
+    debug('Caminte listening on port ' + server.address().port);
+    if (config.debug) console.log('Caminte server listening on port ' + server.address().port);
+  });
+
+  server.on('error', function (error) {
+    if (error.syscall !== 'listen') {
+      throw error;
+    }
+    switch (error.code) {
+      case 'EACCES':
+        console.error('Port ' + port + ' requires elevated privileges');
+        process.exit(1);
+        break;
+      case 'EADDRINUSE':
+        console.error('Port ' + port + ' is already in use');
+        process.exit(1);
+        break;
+      default:
+        throw error;
+    }
+  });
 });

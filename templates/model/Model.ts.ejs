@@ -1,0 +1,29 @@
+/**
+ *  {name} schema
+ *
+ *  Created by create model script
+ *  App based on CaminteJS
+ *  CaminteJS homepage http://www.camintejs.com
+ *  WIKI: https://github.com/biggora/caminte/wiki
+ **/
+import { Schema } from 'caminte';
+
+/**
+ *  Define {name} Model
+ *  @param {Schema} schema
+ *  @return {Object}
+ **/
+export = function (schema: Schema) {
+  const {name} = schema.define('{nameToLowerCase}', {
+{fields}
+  });
+
+  /**
+   * Define Indices and Primary Keys help page
+   * https://github.com/biggora/caminte/wiki/Defining-a-Model#define-indices
+   * Setup Relationships and Validations help page
+   * https://github.com/biggora/caminte/wiki/Setup-Relationships-&-Validations#setup-validations
+   **/
+
+  return {name};
+};

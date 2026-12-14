@@ -1,3 +1,5 @@
-/node_modules/
+node_modules
 /nbproject/
 /.idea/
+/coverage/
+/.nyc_output/
