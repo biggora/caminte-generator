@@ -7,8 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-The version in `package.json` was not raised with these changes. The last
-release on npm is 1.0.4 (2016-07-03); everything below comes after it.
+## [2.0.0] - 2026-12-15
+
+Major modernized release (previous release on npm was `1.0.4` from 2016-07-03); everything below comes after it.
 
 ### Added
 
@@ -28,7 +29,8 @@ release on npm is 1.0.4 (2016-07-03); everything below comes after it.
 
 ### Changed
 
-- The generated application targets Express 5
+- The generated application targets Express 5, `caminte@^1.0.0`, and modern
+  database driver versions aligned with `caminte@1.0.0`.
 - The ignore file of the generated application is kept as
   `templates/js/_gitignore` and written as `.gitignore`. npm leaves a file
   named `.gitignore` out of a package, so the installed generator could not
@@ -46,9 +48,8 @@ release on npm is 1.0.4 (2016-07-03); everything below comes after it.
 - The tests: 199 (`npm test`). The end-to-end test installs and starts a
   generated application; it runs npm from the PATH, or the command named by
   the environment variable `CAMINTE_NPM` when that is set. `CAMINTE_CORE`
-  names a checkout of the core for the application it starts; the published
-  `caminte@0.4.1` cannot run on Node.js 24, so the test is skipped there
-  without it.
+  can optionally point to a local checkout of `caminte` for testing
+  unreleased core changes.
 - The README says what the commands make: the settings of `.env` and of
   `config/index.js`, the fields with their types and defaults, the
   adapters the tool knows (riak was listed and is not one; mariadb,
@@ -78,5 +79,6 @@ of the repository says what it changed.
 
 First release of the generator.
 
-[Unreleased]: https://github.com/biggora/caminte-generator/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/biggora/caminte-generator/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/biggora/caminte-generator/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/biggora/caminte-generator/releases/tag/v1.0.0

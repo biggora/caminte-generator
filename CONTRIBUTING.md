@@ -26,10 +26,9 @@ starts it, so `npm test` needs the network. It runs `npm` from the PATH; a
 machine whose `npm` is broken can name another command in the environment
 variable `CAMINTE_NPM`.
 
-The application that test starts installs `caminte` from npm, and the
-published `caminte@0.4.1` cannot run on Node.js 24. `CAMINTE_CORE` names
-a checkout of the core that the application gets instead; the continuous
-integration sets it, and without it the test is skipped on Node.js 24.
+The application that test starts installs `caminte@^1.0.0` from npm. To
+test against unreleased local changes in `caminte`, set `CAMINTE_CORE` to
+the path of your local `caminte` checkout.
 
 ## Templates
 
