@@ -1,13 +1,14 @@
 [![CI](https://github.com/biggora/caminte-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/biggora/caminte-generator/actions/workflows/ci.yml)
-[![NPM version](https://badge.fury.io/js/caminte-generator.svg)](http://badge.fury.io/js/caminte-generator)
+[![NPM version](https://badge.fury.io/js/caminte-generator.svg)](https://www.npmjs.com/package/caminte-generator)
 ## CaminteJS RestFul server
 
   A generator of REST applications for [node](http://nodejs.org/): an
   Express 5 server whose API is served by the [CaminteJS](http://www.gordejev.lv/) ORM,
   for any database CaminteJS connects to.
 
-### CaminteJS ORM db adapters:
-    mysql, mariadb, sqlite3, postgres, mongodb, mongoose, redis, nano (couchdb), neo4j, arango, rethinkdb, cassandra, couchbase, firebird, tingodb, memory
+### Supported adapters:
+    memory, mysql, mariadb, postgres, sqlite3, firebird, mongodb, mongoose, redis,
+    couchdb (nano), couchbase, rethinkdb, neo4j, arango, cassandra, tingodb
 
 <table>
     <tr>
@@ -221,11 +222,16 @@ The tests, the lint and the way a change is made are in
 [CONTRIBUTING.md](./CONTRIBUTING.md); what changed is in
 [CHANGELOG.md](./CHANGELOG.md).
 
-### Recommend extensions
+## CaminteJS Ecosystem
 
-- [TrinteJS](http://www.trintejs.com/) - Javascrpt MVC Framework for Node.JS
-- [CaminteJS](http://www.gordejev.lv/) - Cross-db ORM for NodeJS
-- [2CO](https://github.com/biggora/2co) - is the module that will provide nodejs adapters for 2checkout API payment gateway.
+- [caminte](https://github.com/biggora/caminte) - Core cross-database ORM for Node.js
+- [caminte-cli](https://github.com/biggora/caminte-cli) - CLI scaffolding tool for models, routes, tests and OpenAPI
+- [connect-caminte](https://github.com/biggora/connect-caminte) - Cross-db session store for Connect and Express
+
+### Recommended extensions
+
+- [TrinteJS](http://www.trintejs.com/) - JavaScript MVC Framework for Node.JS
+- [2CO](https://github.com/biggora/2co) - Node.js adapter for 2checkout API payment gateway
 
 ## License
 
