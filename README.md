@@ -131,6 +131,9 @@ the default are optional.
 | `json` | `schema.JSON` |
 | `date` | `Date` |
 
+A type that is not in the table is not refused: the property is a
+string, as with no type at all.
+
 A default that is a number (`0`, `3.5`) or `true` / `false` is written as
 it is; anything else is written as the string it is. Run `-g` inside the
 application directory: the model goes to `models/`, and a route, a model
