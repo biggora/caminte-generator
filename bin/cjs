@@ -338,7 +338,12 @@ function parseFields() {
         if (!/^[a-zA-Z0-9._-]*$/.test(defaultVal)) {
           abort('Invalid default value: ' + defaultVal + '. Only alphanumeric values allowed.');
         }
-        field += ", 'default' : " + defaultVal;
+        // a number or a boolean is written as it is; anything else as the
+        // string it is, because a bare word in the model would be read
+        // as the name of a variable that is not there
+        var literal = /^-?(\d+\.?\d*|\.\d+)$/.test(defaultVal) ||
+          defaultVal === 'true' || defaultVal === 'false';
+        field += ", 'default' : " + (literal ? defaultVal : JSON.stringify(defaultVal));
       }
 
       fields.push('           ' + fdata[0] + ' : { ' + field + ' }');

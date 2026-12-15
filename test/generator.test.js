@@ -1510,6 +1510,25 @@ describe('CLI End-to-End (bin/cjs)', function () {
 
       assertAllJsParse(appDir);
     });
+
+    it('writes a default a model can load: a word as a string, a number and a boolean as they are', function () {
+      var appDir = path.join(tmpRoot, 'AppDefaults');
+      var res = runCli(['-i', 'AppDefaults', '-a', 'sqlite3']);
+      expect(res.status, res.stderr).to.equal(0);
+
+      var modelRes = runCli(['-g', 'Task', 'name:string:todo', 'active:boolean:true',
+        'views:int:0', 'rating:double:3.5'], appDir);
+      expect(modelRes.status, modelRes.stderr).to.equal(0);
+
+      var model = readGenerated(appDir, 'models/Task.js');
+      // a bare `todo` was a ReferenceError on the first `new Task()`
+      expect(model).to.include('name : { type : String, \'default\' : "todo" }');
+      expect(model).to.include('active : { type : Boolean, \'default\' : true }');
+      expect(model).to.include('views : { type : Number, \'default\' : 0 }');
+      expect(model).to.include('rating : { type : Number, \'default\' : 3.5 }');
+
+      assertAllJsParse(appDir);
+    });
   });
 
   describe('validation wiring through the CLI', function () {
