@@ -1075,22 +1075,22 @@ describe('Extended Validator Coverage', function () {
   describe('adapter registry (lib/adapters.js)', function () {
 
     it('should map adapters to the driver packages used by caminte core', function () {
-      expect(adapters.adapterPackage('mysql')).to.deep.equal({ npm: 'mysql2', version: '^3.11.0' });
-      expect(adapters.adapterPackage('mariadb')).to.deep.equal({ npm: 'mysql2', version: '^3.11.0' });
-      expect(adapters.adapterPackage('postgres')).to.deep.equal({ npm: 'pg', version: '^8.11.3' });
-      expect(adapters.adapterPackage('sqlite3')).to.deep.equal({ npm: 'sqlite3', version: '^5.1.7' });
-      expect(adapters.adapterPackage('mongo')).to.deep.equal({ npm: 'mongodb', version: '^6.10.0' });
-      expect(adapters.adapterPackage('mongodb')).to.deep.equal({ npm: 'mongodb', version: '^6.10.0' });
-      expect(adapters.adapterPackage('mongoose')).to.deep.equal({ npm: 'mongoose', version: '^8.8.0' });
-      expect(adapters.adapterPackage('redis')).to.deep.equal({ npm: 'redis', version: '^4.6.0' });
-      expect(adapters.adapterPackage('neo4j')).to.deep.equal({ npm: 'neo4j-driver', version: '^5.28.3' });
+      expect(adapters.adapterPackage('mysql')).to.deep.equal({ npm: 'mysql2', version: '^3.26.6' });
+      expect(adapters.adapterPackage('mariadb')).to.deep.equal({ npm: 'mysql2', version: '^3.26.6' });
+      expect(adapters.adapterPackage('postgres')).to.deep.equal({ npm: 'pg', version: '^8.23.1' });
+      expect(adapters.adapterPackage('sqlite3')).to.deep.equal({ npm: 'sqlite3', version: '^6.0.1' });
+      expect(adapters.adapterPackage('mongo')).to.deep.equal({ npm: 'mongodb', version: '^7.10.0' });
+      expect(adapters.adapterPackage('mongodb')).to.deep.equal({ npm: 'mongodb', version: '^7.10.0' });
+      expect(adapters.adapterPackage('mongoose')).to.deep.equal({ npm: 'mongoose', version: '^9.13.4' });
+      expect(adapters.adapterPackage('redis')).to.deep.equal({ npm: 'redis', version: '^6.4.0' });
+      expect(adapters.adapterPackage('neo4j')).to.deep.equal({ npm: 'neo4j-driver', version: '^6.3.2' });
       expect(adapters.adapterPackage('nano')).to.deep.equal({ npm: 'nano', version: '^10.1.4' });
       expect(adapters.adapterPackage('couchdb')).to.deep.equal({ npm: 'nano', version: '^10.1.4' });
-      expect(adapters.adapterPackage('arango')).to.deep.equal({ npm: 'arangojs', version: '^8.6.0' });
+      expect(adapters.adapterPackage('arango')).to.deep.equal({ npm: 'arangojs', version: '^10.7.0' });
       expect(adapters.adapterPackage('rethinkdb')).to.deep.equal({ npm: 'rethinkdb', version: '^2.4.0' });
-      expect(adapters.adapterPackage('firebird')).to.deep.equal({ npm: 'node-firebird', version: '^1.1.9' });
-      expect(adapters.adapterPackage('cassandra')).to.deep.equal({ npm: 'cassandra-driver', version: '^4.6.0' });
-      expect(adapters.adapterPackage('couchbase')).to.deep.equal({ npm: 'couchbase', version: '^4.6.0' });
+      expect(adapters.adapterPackage('firebird')).to.deep.equal({ npm: 'node-firebird', version: '^2.27.1' });
+      expect(adapters.adapterPackage('cassandra')).to.deep.equal({ npm: 'cassandra-driver', version: '^4.10.0' });
+      expect(adapters.adapterPackage('couchbase')).to.deep.equal({ npm: 'couchbase', version: '^4.8.0' });
       expect(adapters.adapterPackage('tingodb')).to.deep.equal({ npm: 'tingodb', version: '^0.6.1' });
     });
 
@@ -1371,8 +1371,8 @@ describe('CLI End-to-End (bin/cjs)', function () {
 
       var appPkg = assertNoStarVersions(appDir);
       expect(appPkg.dependencies.express).to.equal('^5.0.1');
-      expect(appPkg.dependencies.caminte).to.equal('^0.4.1');
-      expect(appPkg.dependencies.sqlite3).to.equal('^5.1.7');
+      expect(appPkg.dependencies.caminte).to.equal('^1.0.0');
+      expect(appPkg.dependencies.sqlite3).to.equal('^6.0.1');
       expect(appPkg.devDependencies.chai).to.equal('^4.5.0');
       expect(appPkg.api).to.equal('api');
 

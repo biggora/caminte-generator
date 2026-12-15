@@ -572,7 +572,7 @@ function createApplicationAt(appPath) {
         node: '>=18.0.0'
       },
       dependencies: {
-        'caminte': '^0.4.1',
+        'caminte': '^1.0.0',
         'express': '^5.0.1',
         'serve-favicon': '^2.5.0',
         'morgan': '^1.10.0',
