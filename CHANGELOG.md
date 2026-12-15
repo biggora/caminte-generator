@@ -43,12 +43,26 @@ release on npm is 1.0.4 (2016-07-03); everything below comes after it.
   which asks for the versions that have advisories of December 2026
 - A `files` whitelist: the package contains `bin/`, `lib/`, `templates/`
   and this file.
-- The tests: 198 (`npm test`). The end-to-end test installs and starts a
+- The tests: 199 (`npm test`). The end-to-end test installs and starts a
   generated application; it runs npm from the PATH, or the command named by
   the environment variable `CAMINTE_NPM` when that is set. `CAMINTE_CORE`
   names a checkout of the core for the application it starts; the published
   `caminte@0.4.1` cannot run on Node.js 24, so the test is skipped there
   without it.
+- The README says what the commands make: the settings of `.env` and of
+  `config/index.js`, the fields with their types and defaults, the
+  adapters the tool knows (riak was listed and is not one; mariadb,
+  mongoose, arango, cassandra, couchbase and firebird were missing), the
+  structure of the generated application with what each option adds, the
+  shape of a page of `index`, and that an answer can be XML. The
+  tracking beacons of two services that are gone were removed.
+
+### Fixed
+
+- A default that is not a number or a boolean (`name:string:todo`) was
+  written into the model as the bare word, and the model failed with a
+  `ReferenceError` on its first use. It is written as the string it is
+  now; a number and `true` / `false` are written as they were.
 
 ### Removed
 
