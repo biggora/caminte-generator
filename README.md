@@ -3,7 +3,7 @@
 ## CaminteJS RestFul server
 
   A generator of REST applications for [node](http://nodejs.org/): an
-  Express 5 server whose API is served by the [CaminteJS](http://www.camintejs.com/) ORM,
+  Express 5 server whose API is served by the [CaminteJS](http://www.gordejev.lv/) ORM,
   for any database CaminteJS connects to.
 
 ### CaminteJS ORM db adapters:
@@ -224,7 +224,7 @@ The tests, the lint and the way a change is made are in
 ### Recommend extensions
 
 - [TrinteJS](http://www.trintejs.com/) - Javascrpt MVC Framework for Node.JS
-- [CaminteJS](http://www.camintejs.com/) - Cross-db ORM for NodeJS
+- [CaminteJS](http://www.gordejev.lv/) - Cross-db ORM for NodeJS
 - [2CO](https://github.com/biggora/2co) - is the module that will provide nodejs adapters for 2checkout API payment gateway.
 
 ## License

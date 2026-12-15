@@ -3,7 +3,7 @@
  *
  *  Created by create model script
  *  App based on CaminteJS
- *  CaminteJS homepage http://www.camintejs.com
+ *  CaminteJS homepage http://www.gordejev.lv
  **/
 
 var Tools = require('../lib/tools.js');

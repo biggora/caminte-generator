@@ -3,7 +3,7 @@
  *
  *  Created by create app script
  *  App based on CaminteJS
- *  CaminteJS homepage http://www.camintejs.com
+ *  CaminteJS homepage http://www.gordejev.lv
  **/
 if (!process.env.NODE_ENV) {
   process.env.NODE_ENV = 'production';

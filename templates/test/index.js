@@ -3,7 +3,7 @@
  *
  *  Created by caminte-generator
  *  App based on CaminteJS
- *  CaminteJS homepage http://www.camintejs.com
+ *  CaminteJS homepage http://www.gordejev.lv
  **/
 
 if (!process.env.NODE_ENV) {
