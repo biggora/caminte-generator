@@ -1666,14 +1666,6 @@ describe('CLI End-to-End (bin/cjs)', function () {
 
     it('installs dependencies and serves /health over HTTP (Express 5)', function () {
       this.timeout(420000);
-      // caminte@0.4.1 on npm is the code of 2018 and calls util.isError, which
-      // Node.js 24 does not have: the application it generates cannot start there
-      // until the core is published again. CAMINTE_CORE names a checkout of the
-      // core that the application gets instead (the continuous integration does that).
-      if (!process.env.CAMINTE_CORE && Number(process.versions.node.split('.')[0]) >= 24) {
-        this.skip('the published caminte 0.4.1 cannot run on Node.js 24; set CAMINTE_CORE to a checkout of the core');
-      }
-
       // Scrub npm lifecycle env vars inherited from the outer `npm test` run:
       // npm_config_* leakage (e.g. npm_config_allow_scripts) makes the inner
       // npm reject the command with EALLOWSCRIPTS.

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-16
+
+- Include contribution documentation in npm archives and repository agent
+  instructions; run the published-core boot test on Node 24 without a skip.
+
 - Verify full HTTP CRUD, JSON Boolean persistence, process termination, port
   release, SQLite integrity and restart in clean archive consumers.
 - Preserve JSON true/false values in the generated REST Boolean converter;

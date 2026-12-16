@@ -2,7 +2,7 @@
   "name": "caminte-generator",
   "description": "RESTful API application generator for Node.js and Express 5 powered by CaminteJS cross-database ORM — scaffolds CRUD routes, models, JSON/XML responses, and multi-DB support",
   "homepage": "http://gordejev.lv/",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": {
     "name": "Aleksej Gordejev",
     "email": "aleksej@gordejev.lv"

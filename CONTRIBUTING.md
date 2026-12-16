@@ -49,10 +49,9 @@ Remove-Item Env:CAMINTE_CORE
 The test packs that checkout and installs its archive into the generated
 application. The source-tree CI test job sets CAMINTE_CORE to check this
 local-core path; the separate package job uses published dependencies.
-On Node 24 and later the existing boot test skips without
-CAMINTE_CORE, based on an outdated publication assumption. Inspect the
-pending count; a skipped boot test does not confirm published-core startup.
-That condition is recorded here, not changed by this documentation update.
+The boot test also runs on Node 24 without CAMINTE_CORE. Published-core startup
+must be tested rather than skipped based on a historical publication state.
+Inspect the pending count; a skipped test does not confirm compatibility.
 
 Initialization itself does not install dependencies. To check a generated
 application, run `npm install` inside it, generate a model and start it.

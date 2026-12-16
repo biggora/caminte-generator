@@ -39,8 +39,8 @@ npm test
 
 The boot test installs a generated application's dependencies, rebuilds
 SQLite and makes HTTP requests. It needs npm, network access and a working
-native SQLite driver. Inspect pending tests: on Node 24 and later the
-current boot test skips without `CAMINTE_CORE`.
+native SQLite driver. The boot test runs on every supported test runtime;
+inspect pending tests rather than treating skips as successful checks.
 
 ## Change recipes and constraints
 
@@ -76,3 +76,5 @@ current boot test skips without `CAMINTE_CORE`.
 Historical results are in [the baseline](./docs/maintenance/baseline-2026-12-16.md).
 Full archive CRUD and process shutdown/restart verification is recorded in
 [the Windows/Linux follow-up](./docs/maintenance/archive-crud-shutdown-2026-12-16.md).
+Candidate release verification is recorded in
+[the release preparation](./docs/maintenance/release-preparation-2026-12-16.md).

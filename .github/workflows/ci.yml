@@ -56,8 +56,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # the published caminte 0.4.1 cannot run on Node.js 24: the application
-      # the end-to-end test starts gets the core of its repository
+      # Exercise unreleased core compatibility separately from the package
+      # job, which installs ordinary published dependencies on every runtime.
       - name: Checkout the caminte core
         uses: actions/checkout@v7
         with:
