@@ -21,6 +21,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      - name: Checkout adapter registry source
+        uses: actions/checkout@v7
+        with:
+          repository: biggora/caminte
+          path: caminte-core
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -30,8 +36,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check adapter registry snapshot
+        run: node scripts/sync-adapters.js caminte-core/lib/adapter-registry.json --check
+
       - name: Lint
-        run: npm run lint -- scripts/check-package.js
+        run: npm run lint -- scripts/check-package.js scripts/sync-adapters.js
 
   test:
     name: Test (Node.js ${{ matrix.node-version }})

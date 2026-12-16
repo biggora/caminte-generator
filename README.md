@@ -8,16 +8,37 @@ contains configuration, models, routes, views and tests. Use
 [caminte-cli](https://github.com/biggora/caminte-cli)'s `caminte` command
 instead when adding scaffolding to an existing project.
 
-The generator accepts the adapters listed below, a subset of the core's
-adapters. Database features and migration behavior depend on the adapter.
+The generator accepts the core's Node adapters and aliases listed below.
+Database features and migration behavior depend on the adapter.
 
 ### Supported adapters:
-    memory, mysql, mariadb, postgres, sqlite3, firebird, mongodb, mongoose, redis,
-    couchdb (nano), couchbase, rethinkdb, neo4j, arango, cassandra, tingodb
+| Canonical adapter | Aliases | npm driver |
+|---|---|---|
+| `memory` | | None |
+| `mysql` | `mysqldb`, `mariadb` | `mysql2` |
+| `postgres` | `postgresql` | `pg` |
+| `sqlite3` (default) | `sqlite` | `sqlite3` |
+| `firebird` | | `node-firebird` |
+| `mongodb` | `mongo` | `mongodb` |
+| `mongoose` | | `mongoose` |
+| `redis` | | `redis` |
+| `nano` | `couchdb`, `couch` | `nano` |
+| `couchbase` | | `couchbase` |
+| `rethinkdb` | `rethink` | `rethinkdb` |
+| `neo4j` | | `neo4j-driver` |
+| `arango` | `arangodb` | `arangojs` |
+| `cassandra` | | `cassandra-driver` |
+| `tingodb` | | `tingodb` |
+| `riak` | | `riak-js` |
 
-Use `postgres` for PostgreSQL and `arango` for ArangoDB; `postgresql` and
-`arangodb` are not accepted generator inputs. Riak and HTTP are core
-adapters but are not accepted by this generator.
+Names are case-insensitive. `--help` derives this list from a bundled snapshot
+of the core registry. Generated `.env`, `.env.example` and configuration use
+canonical names, so `POSTGRESQL` produces `postgres` and `arangodb` produces
+`arango`, including when the installed core predates these aliases.
+`mariadb` produces the `mysql` adapter with `mysql2` while retaining the
+MariaDB image for `--docker`. `http` is browser-only and is rejected before
+files are created. Riak scaffolding installs its driver but has no bundled
+Docker service; configure its database separately.
 
 <table>
     <tr>
@@ -132,7 +153,7 @@ Every route answers JSON, or XML with a `.xml` suffix
     -p, --prefix <prefix>       api url prefix (defaults to "api")
     -g, --generate <modelname>  generate data model
     -s, --server                runs caminte server
-    -a, --adapter <adapter>     database adapter (mysql|redis|etc...) (defaults to "sqlite3")
+    -a, --adapter <adapter>     database adapter (see adapter list in --help) (defaults to "sqlite3")
     -P, --pug                   add pug engine support (defaults to ejs)
     -H, --hogan                 add hogan.js engine support
     -c, --css <engine>          add css <engine> support (less|stylus|compass) (defaults to plain css)

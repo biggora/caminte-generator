@@ -17,6 +17,8 @@ Both packages also register `cjs`; use their distinct executable names.
 |------|-------|
 | Options, scaffolding and generated package.json | `bin/cjs` |
 | Accepted adapters and driver dependencies | `lib/adapters.js` |
+| Core registry snapshot and driver ranges | `lib/adapter-registry.json`, `lib/driver-versions.json` |
+| Registry synchronization and contract tests | `scripts/sync-adapters.js`, `test/adapters.test.js` |
 | Validate names, paths, fields and API prefixes | `lib/validator.js` |
 | Application, configuration and REST handlers | `templates/js/` |
 | Model templates | `templates/model/` |
@@ -47,7 +49,11 @@ current boot test skips without `CAMINTE_CORE`.
 - Templates use literal `{placeholders}`. Keep the generated gitignore at
   `templates/js/_gitignore`; generation writes it as `.gitignore`.
 - Validate user inputs through `lib/validator.js` and `lib/adapters.js`.
-  The generator accepts a subset of the core's adapters and aliases.
+  The generator accepts the core's Node adapters and aliases case-insensitively;
+  HTTP is browser-only. Sync the snapshot with `scripts/sync-adapters.js` as
+  described in CONTRIBUTING.md. Keep version ranges separate from aliases.
+  Generated configuration uses canonical names; preserve the MariaDB Docker
+  image when the requested alias is `mariadb`.
 - Preserve existing overwrite confirmation and `--force` behavior.
   There is currently no `--dry-run` option.
 - `--typescript` generates TypeScript models and `build:models`; the

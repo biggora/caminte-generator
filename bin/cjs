@@ -24,7 +24,7 @@ program
   .option('-i, --init <appname>', 'create caminte application')
   .option('-g, --generate <modelname>', 'generate data model')
   .option('-s, --server', 'runs caminte server')
-  .option('-a, --adapter <adapter>', 'database adapter (mysql|redis|mongodb|postgres|sqlite3|etc...)', 'sqlite3')
+  .option('-a, --adapter <adapter>', 'database adapter (see adapter list below)', 'sqlite3')
   .option('-p, --prefix <prefix>', 'api url prefix', 'api')
   .option('-P, --pug', 'add pug engine support (defaults to ejs)')
   .addOption(new Option('-j, --jade', 'use pug engine (deprecated alias of --pug)').hideHelp())
@@ -33,6 +33,7 @@ program
   .option('-T, --typescript', 'generate TypeScript model definitions (compiled in place with "npm run build:models"; application code stays JavaScript)')
   .option('-D, --docker', 'add Docker support (Dockerfile, docker-compose.yml)')
   .option('-f, --force', 'force on non-empty directory')
+  .addHelpText('after', adapters.help())
   .parse(process.argv);
 
 const opts = program.opts();
@@ -71,6 +72,8 @@ if (!opts.init && !opts.generate && !opts.server) {
   if (!adapterValidation.valid) {
     abort('Invalid adapter: ' + adapterValidation.error);
   }
+  var requestedAdapter = opts.adapter.toLowerCase();
+  opts.adapter = adapters.canonicalName(opts.adapter);
 
   if (opts.init) {
     destination_path += opts.init;
@@ -361,6 +364,7 @@ function parseFields() {
  * @returns {Object|null}
  */
 function getDockerConfig(adapter) {
+  adapter = adapter === 'mariadb' ? adapter : adapters.canonicalName(adapter);
   var configs = {
     mysql: {
       image: 'mysql:8',
@@ -386,12 +390,6 @@ function getDockerConfig(adapter) {
       env: 'MONGO_INITDB_DATABASE: database',
       volume: '/data/db'
     },
-    mongo: {
-      image: 'mongo:7',
-      port: '27017',
-      env: 'MONGO_INITDB_DATABASE: database',
-      volume: '/data/db'
-    },
     mongoose: {
       image: 'mongo:7',
       port: '27017',
@@ -405,12 +403,6 @@ function getDockerConfig(adapter) {
       volume: ''
     },
     nano: {
-      image: 'couchdb:3',
-      port: '5984',
-      env: 'COUCHDB_USER: admin\n      COUCHDB_PASSWORD: admin',
-      volume: '/opt/couchdb/data'
-    },
-    couchdb: {
       image: 'couchdb:3',
       port: '5984',
       env: 'COUCHDB_USER: admin\n      COUCHDB_PASSWORD: admin',
@@ -441,8 +433,8 @@ function getDockerConfig(adapter) {
       volume: '/var/lib/cassandra'
     }
   };
-  // sqlite3, tingodb and memory are embedded; firebird and couchbase
-  // have no usable single-environment official image
+  // sqlite3, tingodb and memory are embedded; firebird, couchbase and riak
+  // have no bundled database image.
   return configs[adapter] || null;
 }
 
@@ -660,7 +652,7 @@ function createApplicationAt(appPath) {
     }
 
     // .env support
-    var dockerConfig = getDockerConfig(opts.adapter);
+    var dockerConfig = getDockerConfig(requestedAdapter);
     var dbHost = (opts.docker && dockerConfig) ? 'db' : '127.0.0.1';
     var envContent = envExample
       .replace(new RegExp('{driver}', 'gi'), opts.adapter)
@@ -734,17 +726,22 @@ function createApplicationAt(appPath) {
  * @returns {Number}
  */
 function getDbPort(adapter) {
-  switch (adapter) {
+  switch (adapters.canonicalName(adapter)) {
     case 'redis': return 6379;
-    case 'nano':
-    case 'couchdb': return 5984;
+    case 'nano': return 5984;
     case 'postgres': return 5432;
     case 'rethinkdb': return 28015;
-    case 'mongo':
     case 'mongodb':
     case 'mongoose': return 27017;
     case 'tingodb':
     case 'sqlite3': return 0;
+    case 'memory': return 0;
+    case 'firebird': return 3050;
+    case 'neo4j': return 7687;
+    case 'arango': return 8529;
+    case 'cassandra': return 9042;
+    case 'couchbase': return 8091;
+    case 'riak': return 8098;
     default: return 3306;
   }
 }

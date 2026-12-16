@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Derive Node adapter names, aliases, driver dependencies and help from a
+  bundled snapshot of the caminte registry, with an explicit sync script and
+  CI drift check. Preserve existing commands and driver version ranges.
+- Accept core aliases case-insensitively and write canonical adapter names
+  into generated configuration, including `postgresql` and `arangodb`.
+- Add Riak scaffolding; keep browser-only HTTP out of server applications.
+- Preserve the MariaDB Docker image when canonicalizing its adapter to mysql.
+- Set adapter-specific ports instead of falling back to MySQL for Firebird,
+  Neo4j, ArangoDB, Cassandra, Couchbase, Riak and memory.
+- Test alias generation, registry synchronization and installed npm archives.
+
 ## [2.0.0] - 2026-12-15
 
 Major modernized release (previous release on npm was `1.0.4` from 2016-07-03); everything below comes after it.

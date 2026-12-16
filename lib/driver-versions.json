@@ -1,0 +1,17 @@
+{
+  "mysql2": "^3.26.6",
+  "pg": "^8.23.1",
+  "sqlite3": "^6.0.1",
+  "node-firebird": "^2.27.1",
+  "mongodb": "^7.10.0",
+  "mongoose": "^9.13.4",
+  "redis": "^6.4.0",
+  "nano": "^10.1.4",
+  "couchbase": "^4.8.0",
+  "rethinkdb": "^2.4.0",
+  "neo4j-driver": "^6.3.2",
+  "arangojs": "^10.7.0",
+  "cassandra-driver": "^4.10.0",
+  "tingodb": "^0.6.1",
+  "riak-js": ">= 1.0.0"
+}

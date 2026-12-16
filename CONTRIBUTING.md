@@ -82,6 +82,33 @@ run it separately from the local-core tests. Successful projects are removed;
 failed projects are retained with their path printed. A nonstandard npm
 layout can use `npm exec -- node scripts/check-package.js`.
 
+## Adapter registry synchronization
+
+`lib/adapter-registry.json` is a snapshot of the core's
+`lib/adapter-registry.json`. `lib/adapters.js` derives accepted names,
+canonical names, aliases, npm packages and help from it. Both JSON data files
+are shipped in the npm archive; no sibling checkout or new core release is
+needed at runtime. Version ranges live separately in `lib/driver-versions.json`
+because the core registry does not specify versions.
+
+After reviewing a core registry update, run from this repository:
+
+```bash
+node scripts/sync-adapters.js ../caminte/lib/adapter-registry.json
+node scripts/sync-adapters.js ../caminte/lib/adapter-registry.json --check
+npm run lint -- scripts/check-package.js scripts/sync-adapters.js
+npm test
+node scripts/check-package.js
+```
+
+Adjust the source path for your checkout. Synchronization refuses a new npm
+driver until its version range is reviewed. CI checks the snapshot against
+the default branch of `biggora/caminte`; push core registry updates there before
+the corresponding tooling changes. Never edit aliases in the snapshot alone.
+When adding an adapter, also review connection defaults and Docker support.
+Tests cover normalization, dependencies, help, drift, and archive generation
+using an uppercase `SQLITE` alias with the published core.
+
 ## Templates
 
 - The templates are plain files with `{placeholders}` in `templates/`; the

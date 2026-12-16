@@ -87,8 +87,11 @@ async function check() {
     assert.ok(fs.existsSync(path.join(consumer, 'node_modules/.bin',
         process.platform === 'win32' ? 'cjs-rest.cmd' : 'cjs-rest')));
     assert.match(npm(['exec', '--no', '--', 'cjs-rest', '--help']), /--generate/);
-    node([executable, '--init', 'application', '--adapter', 'sqlite3']);
+    assert.match(node([executable, '--help']), /postgresql/);
+    assert.equal(require(path.join(installed, 'lib/adapters')).adapterPackage('ARANGODB').npm, 'arangojs');
+    node([executable, '--init', 'application', '--adapter', 'SQLITE']);
     const application = path.join(consumer, 'application');
+    assert.match(fs.readFileSync(path.join(application, '.env'), 'utf8'), /DB_DRIVER=sqlite3/);
     for (const filename of ['app.js', 'bin/www', 'config/index.js', '.gitignore', '.env']) {
         assert.ok(fs.existsSync(path.join(application, filename)), 'Missing generated ' + filename);
     }

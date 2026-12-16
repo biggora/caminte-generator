@@ -1320,6 +1320,52 @@ describe('CLI End-to-End (bin/cjs)', function () {
   });
 
   describe('help and version', function () {
+    it('lists core names, aliases and drivers in help', function () {
+      var res = runCli(['--help']);
+      ['postgresql', 'arangodb', 'mysqldb', 'sqlite', 'couch', 'rethink', 'mysql2', 'riak-js'].forEach(function (name) {
+        expect(res.stdout).to.include(name);
+      });
+      expect(res.stdout).to.match(/http.*browser/i);
+    });
+
+    [
+      ['POSTGRESQL', 'postgres', 'pg', 5432, 'postgres:16-alpine'],
+      ['ARANGODB', 'arango', 'arangojs', 8529, 'arangodb:3'],
+      ['mysqldb', 'mysql', 'mysql2', 3306, 'mysql:8'],
+      ['MARIADB', 'mysql', 'mysql2', 3306, 'mariadb:11'],
+      ['SQLITE', 'sqlite3', 'sqlite3', 0, null],
+      ['couch', 'nano', 'nano', 5984, 'couchdb:3'],
+      ['rethink', 'rethinkdb', 'rethinkdb', 28015, 'rethinkdb:2'],
+      ['riak', 'riak', 'riak-js', 8098, null],
+      ['firebird', 'firebird', 'node-firebird', 3050, null],
+      ['neo4j', 'neo4j', 'neo4j-driver', 7687, 'neo4j:5'],
+      ['cassandra', 'cassandra', 'cassandra-driver', 9042, 'cassandra:4'],
+      ['couchbase', 'couchbase', 'couchbase', 8091, null],
+      ['memory', 'memory', null, 0, null]
+    ].forEach(function (entry, i) {
+      it('generates canonical configuration and Docker selection for ' + entry[0], function () {
+        var name = 'registry-app-' + i;
+        var res = runCli(['--init', name, '--adapter', entry[0], '--docker']);
+        expect(res.status, res.stderr).to.equal(0);
+        var dir = path.join(tmpRoot, name);
+        var appPkg = assertNoStarVersions(dir);
+        if (entry[2]) { expect(appPkg.dependencies[entry[2]]).to.be.a('string'); }
+        expect(readGenerated(dir, '.env')).to.include('DB_DRIVER=' + entry[1]);
+        expect(readGenerated(dir, '.env')).to.include('DB_PORT=' + entry[3]);
+        expect(readGenerated(dir, 'config/index.js')).to.include("'" + entry[1] + "'");
+        var compose = readGenerated(dir, 'docker-compose.yml');
+        if (entry[4]) { expect(compose).to.include(entry[4]); }
+        else { expect(compose).not.to.include('  db:'); }
+        if (entry[1] === 'sqlite3') { expect(fs.existsSync(path.join(dir, 'dbs'))).to.equal(true); }
+      });
+    });
+
+    it('rejects browser-only HTTP before creating an application', function () {
+      var res = runCli(['--init', 'http-app', '--adapter', 'http']);
+      expect(res.status).not.to.equal(0);
+      expect(res.stderr).to.match(/browser/i);
+      expect(fs.existsSync(path.join(tmpRoot, 'http-app'))).to.equal(false);
+    });
 
     it('loads bin/cjs and shows help when called without arguments', function () {
       var res = runCli([]);
