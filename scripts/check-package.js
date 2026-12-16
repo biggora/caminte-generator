@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawn, spawnSync } = require('node:child_process');
 
 const documentation = [
     'README.md',
@@ -80,8 +80,6 @@ async function check() {
     assert.ok(!fs.lstatSync(installed).isSymbolicLink(), 'Expected an archive install, not a link');
     assert.equal(JSON.parse(fs.readFileSync(path.join(installed, 'package.json'))).version, pkg.version);
     checkDocumentation(installed);
-    const { spawn } = require('node:child_process');
-    const { once } = require('node:events');
     const net = require('node:net');
     const executable = path.join(installed, 'bin', 'cjs');
     assert.ok(fs.existsSync(path.join(consumer, 'node_modules/.bin',
@@ -110,52 +108,121 @@ async function check() {
         });
         listener.on('error', reject);
     });
-    let output = '';
-    const server = spawn(process.execPath, ['bin/www'], {
-        cwd: application, env: { ...env, PORT: String(port), NODE_ENV: 'test',
-            DB_DRIVER: 'sqlite3', DB_NAME: path.join(application, 'package.db') },
-        stdio: ['ignore', 'pipe', 'pipe']
-    });
-    server.stdout.on('data', chunk => { output += chunk; });
-    server.stderr.on('data', chunk => { output += chunk; });
-    const stopped = once(server, 'exit');
-    try {
-        let healthy = false;
-        for (let attempt = 0; attempt < 100; attempt++) {
-            assert.equal(server.exitCode, null, 'Application exited: ' + output);
-            try {
-                const response = await fetch('http://127.0.0.1:' + port + '/health',
-                    { signal: AbortSignal.timeout(2000) });
-                if (response.status === 200) {
-                    assert.equal((await response.json()).status, 'ok');
-                    healthy = true;
-                    break;
-                }
-            } catch (error) {
-                if (error.cause?.code !== 'ECONNREFUSED') {
-                    throw error;
-                }
-            }
-            await new Promise(resolve => setTimeout(resolve, 200));
-        }
-        assert.ok(healthy, 'Application did not become healthy: ' + output);
-        const resource = 'http://127.0.0.1:' + port + '/api/users';
-        const created = await fetch(resource, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: 'Ada', active: true }), signal: AbortSignal.timeout(5000)
+    const database = path.join(application, 'package.db');
+    fs.copyFileSync(path.join(__dirname, 'package-database.cjs'), path.join(application, 'check-database.cjs'));
+    const resource = 'http://127.0.0.1:' + port + '/api/users';
+    async function request(method, url, body) {
+        const response = await fetch(url, {
+            method, headers: { 'Content-Type': 'application/json', Connection: 'close' },
+            body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(5000)
         });
-        assert.equal(created.status, 201);
-        const user = await created.json();
-        assert.ok(user.id);
-        const response = await fetch(resource, { signal: AbortSignal.timeout(5000) });
-        assert.equal(response.status, 200);
-        const list = await response.json();
-        assert.ok(list.items.some(item => item.name === 'Ada'));
-    } finally {
-        if (server.exitCode === null && server.signalCode === null) {
-            server.kill();
+        const text = await response.text();
+        return { status: response.status, body: text ? JSON.parse(text) : null };
+    }
+    async function portClosed() {
+        await new Promise((resolve, reject) => {
+            const socket = net.connect({ host: '127.0.0.1', port });
+            socket.once('connect', () => {
+                socket.destroy();
+                reject(new Error('Application still accepts connections after shutdown'));
+            });
+            socket.once('error', err => err.code === 'ECONNREFUSED' ? resolve() : reject(err));
+            socket.setTimeout(2000, () => { socket.destroy(); reject(new Error('Port probe timed out')); });
+        });
+    }
+    for (const phase of ['initial', 'restart']) {
+        let stdout = '';
+        let stderr = '';
+        const server = spawn(process.execPath, ['bin/www'], {
+            cwd: application, env: { ...env, PORT: String(port), NODE_ENV: 'test',
+                DB_DRIVER: 'sqlite3', DB_NAME: database }, stdio: ['ignore', 'pipe', 'pipe']
+        });
+        server.stdout.on('data', chunk => { stdout += chunk; });
+        server.stderr.on('data', chunk => { stderr += chunk; });
+        const stopped = new Promise(resolve => {
+            server.once('error', error => resolve({ error }));
+            server.once('close', (code, signal) => resolve({ code, signal }));
+        });
+        try {
+            let healthy = false;
+            for (let attempt = 0; attempt < 100; attempt++) {
+                assert.equal(server.exitCode, null, 'Application exited: ' + stdout + stderr);
+                assert.equal(server.signalCode, null, 'Application was terminated: ' + stdout + stderr);
+                try {
+                    const response = await fetch('http://127.0.0.1:' + port + '/health',
+                        { headers: { Connection: 'close' }, signal: AbortSignal.timeout(2000) });
+                    if (response.status === 200) {
+                        assert.equal((await response.json()).status, 'ok');
+                        healthy = true;
+                        break;
+                    }
+                } catch (error) {
+                    if (error.cause?.code !== 'ECONNREFUSED') {
+                        throw error;
+                    }
+                }
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+            assert.ok(healthy, 'Application did not become healthy: ' + stdout + stderr);
+            const before = await request('GET', resource);
+            assert.equal(before.status, 200);
+            assert.deepEqual(before.body.items, []);
+            const created = await request('POST', resource, { name: 'Ada', active: true });
+            assert.equal(created.status, 201);
+            const user = created.body;
+            assert.ok(user.id);
+            const item = resource + '/' + user.id;
+            const read = await request('GET', item);
+            assert.equal(read.status, 200);
+            assert.equal(read.body.name, 'Ada');
+            assert.equal(Number(read.body.active), 1);
+            const list = await request('GET', resource);
+            assert.equal(list.status, 200);
+            assert.ok(list.body.items.some(value => value.id === user.id && value.name === 'Ada'));
+            const updated = await request('PUT', item, { name: 'Ada updated', active: false });
+            assert.equal(updated.status, 200);
+            assert.equal(updated.body.name, 'Ada updated');
+            const reread = await request('GET', item);
+            assert.equal(reread.status, 200);
+            assert.equal(reread.body.name, 'Ada updated');
+            assert.equal(Number(reread.body.active), 0);
+            assert.equal((await request('DELETE', item)).status, 204);
+            assert.equal((await request('GET', item)).status, 404);
+            const empty = await request('GET', resource);
+            assert.equal(empty.status, 200);
+            assert.deepEqual(empty.body.items, []);
+        } finally {
+            let guard;
+            try {
+                assert.equal(server.exitCode, null, 'Unexpected application exit: ' + stdout + stderr);
+                assert.equal(server.signalCode, null);
+                // bin/www has no graceful-shutdown hook. Test real process
+                // termination without installing a replacement application handler.
+                assert.ok(server.kill('SIGTERM'), 'Could not request application shutdown');
+                const result = await Promise.race([stopped, new Promise((_resolve, reject) => {
+                    guard = setTimeout(() => {
+                        server.kill('SIGKILL');
+                        reject(new Error('Application shutdown timed out: ' + stdout + stderr));
+                    }, 10000);
+                })]);
+                assert.ifError(result.error);
+                assert.equal(result.code, null);
+                assert.equal(result.signal, 'SIGTERM');
+                assert.equal(stderr, '', 'Application stderr must remain empty');
+            } finally {
+                clearTimeout(guard);
+            }
         }
-        await stopped;
+        await portClosed();
+        const integrity = spawnSync(process.execPath, ['check-database.cjs', database], {
+            cwd: application, env, encoding: 'utf8', timeout: 10000
+        });
+        assert.ifError(integrity.error);
+        assert.equal(integrity.status, 0, integrity.stdout + integrity.stderr);
+        assert.equal(integrity.stderr, '');
+        fs.renameSync(database, database + '.released');
+        fs.renameSync(database + '.released', database);
+        console.log('HTTP CRUD, process shutdown, closed port and SQLite integrity passed: ' + phase);
     }
 }
 
@@ -163,7 +230,7 @@ check().then(() => {
     // Only remove the newly created directory directly inside the resolved temp directory.
     assert.equal(path.dirname(fs.realpathSync(temporary)), temporaryBase);
     assert.ok(path.basename(temporary).startsWith(pkg.name + '-package-'));
-    fs.rmSync(temporary, { recursive: true, force: true });
+    fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     console.log('Archive installation, documentation and consumer checks passed.');
 }).catch(error => {
     console.error(error);

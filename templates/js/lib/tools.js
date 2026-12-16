@@ -78,6 +78,7 @@ module.exports = {
         return ipAddress;
     },
     parseBool: function(str) {
+        if (typeof str === 'boolean') { return str; }
         if (typeof str === 'string' && str.toLowerCase() === 'true') {
             return true;
         }

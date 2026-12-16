@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Verify full HTTP CRUD, JSON Boolean persistence, process termination, port
+  release, SQLite integrity and restart in clean archive consumers.
+- Preserve JSON true/false values in the generated REST Boolean converter;
+  retain existing string/numeric parsing and public commands.
+
 - Include core adapter capabilities in the registry snapshot, synchronization
   checks and archive tests; retain existing commands and generated APIs.
 

@@ -40,7 +40,7 @@ jobs:
         run: node scripts/sync-adapters.js caminte-core/lib/adapter-registry.json --check
 
       - name: Lint
-        run: npm run lint -- scripts/check-package.js scripts/sync-adapters.js
+        run: npm run lint -- scripts/check-package.js scripts/package-database.cjs scripts/sync-adapters.js
 
   test:
     name: Test (Node.js ${{ matrix.node-version }})

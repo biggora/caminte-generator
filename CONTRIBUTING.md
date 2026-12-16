@@ -75,7 +75,20 @@ From a source checkout, run `node scripts/check-package.js`. It installs a
 real archive into a new temporary project, checks documentation and links,
 checks `cjs-rest`, generates a SQLite application and model, installs its
 ordinary npm dependencies, starts `bin/www` and exercises `/health` and REST
-create/list requests. Unlike the older source-tree boot test, this check
+create/read/list/update/re-read/delete requests, including 404 and an empty list
+after deletion. It checks JSON Boolean values after persistence. After SIGTERM
+it requires child termination within a deadline, empty application stderr, a
+closed port, SQLite integrity_check=ok and no remaining User rows, plus successful
+database rename/restoration. It repeats full CRUD after restarting bin/www on
+the same port/database. SQLite audit connections are explicitly closed.
+
+The generated bin/www has no graceful-shutdown handler. On Windows SIGTERM
+terminates the process; on Linux its default signal action ends it. This check
+verifies that actual termination/restart contract, not an in-process graceful
+database disconnect. The fallback SIGKILL is used only on timeout, which fails
+the check. No replacement application shutdown handler is installed.
+
+Unlike the older source-tree boot test, this check
 does not skip on Node 24 and does not substitute CAMINTE_CORE. It needs npm,
 network access and a working native SQLite installation. CI and publishing
 run it separately from the local-core tests. Successful projects are removed;

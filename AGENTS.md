@@ -24,7 +24,8 @@ Both packages also register `cjs`; use their distinct executable names.
 | Model templates | `templates/model/` |
 | View and Docker templates | `templates/ejs/`, `templates/pug/`, `templates/hogan/`, `templates/docker/` |
 | Unit, generation and application boot tests | `test/generator.test.js` |
-| Installed archive and published-core application startup | `scripts/check-package.js` |
+| Installed archive, full HTTP CRUD and process shutdown/restart | `scripts/check-package.js`, `scripts/package-database.cjs` |
+| Generated REST input conversion regressions | `test/tools.test.js` |
 
 ## Commands
 
@@ -68,5 +69,10 @@ current boot test skips without `CAMINTE_CORE`.
 - The source-tree CI test job opts into the local-core path. The separate
   package job runs `node scripts/check-package.js` with the published core,
   including on Node 24, and verifies the installed generator archive.
+- Archive shutdown checks terminate the existing bin/www process, verify port
+  release and SQLite integrity, and restart on the same database. Do not call
+  that graceful shutdown: the generated entry point has no signal handler.
 
 Historical results are in [the baseline](./docs/maintenance/baseline-2026-12-16.md).
+Full archive CRUD and process shutdown/restart verification is recorded in
+[the Windows/Linux follow-up](./docs/maintenance/archive-crud-shutdown-2026-12-16.md).
