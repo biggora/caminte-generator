@@ -1,14 +1,23 @@
 [![CI](https://github.com/biggora/caminte-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/biggora/caminte-generator/actions/workflows/ci.yml)
 [![NPM version](https://badge.fury.io/js/caminte-generator.svg)](https://www.npmjs.com/package/caminte-generator)
-## CaminteJS RestFul server
+# CaminteJS application generator
 
-  A generator of REST applications for [node](http://nodejs.org/): an
-  Express 5 server whose API is served by the [CaminteJS](http://www.gordejev.lv/) ORM,
-  for any database CaminteJS connects to.
+Generate a complete Express 5 REST application using the
+[CaminteJS ORM](https://github.com/biggora/caminte). The generated project
+contains configuration, models, routes, views and tests. Use
+[caminte-cli](https://github.com/biggora/caminte-cli)'s `caminte` command
+instead when adding scaffolding to an existing project.
+
+The generator accepts the adapters listed below, a subset of the core's
+adapters. Database features and migration behavior depend on the adapter.
 
 ### Supported adapters:
     memory, mysql, mariadb, postgres, sqlite3, firebird, mongodb, mongoose, redis,
     couchdb (nano), couchbase, rethinkdb, neo4j, arango, cassandra, tingodb
+
+Use `postgres` for PostgreSQL and `arango` for ArangoDB; `postgresql` and
+`arangodb` are not accepted generator inputs. Riak and HTTP are core
+adapters but are not accepted by this generator.
 
 <table>
     <tr>
@@ -35,16 +44,19 @@
 
     $ npm install -g caminte-generator
 
-The commands are `cjs` and `cjs-rest`. Node.js 18 or newer is needed.
+Use `cjs-rest` in commands and automation. The legacy alias `cjs` remains
+available, but is also registered by caminte-cli. Node.js 18 or newer is
+declared by this package; generated dependencies and drivers may need newer Node.
 
 ## Quick Start
 
- The quickest way to get started with caminte-generator is to utilize the executable `cjs(1)` to generate an application as shown below:
+ Use `cjs-rest` to generate an application as shown below:
 
  Create the app:
 
     $ npm install -g caminte-generator
-    $ cjs -i test && cd ./test
+    $ cjs-rest -i test -a sqlite3
+    $ cd test
 
  Install dependencies:
 
@@ -58,14 +70,24 @@ The commands are `cjs` and `cjs-rest`. Node.js 18 or newer is needed.
 
  Create model:
 
-    $ cjs -g User name email password description:text created:date
+    $ cjs-rest -g User name email password description:text created:date
 
  Run server:
 
-    $ cjs -s
+    $ cjs-rest -s
 
 which is `npm start` (`node ./bin/www`). `/health` answers
 `{ status: 'ok', uptime, timestamp }`.
+
+Initialization writes files but does not install dependencies. The default
+SQLite adapter needs a working native `sqlite3` installation, not a database
+server. Use a new directory; existing files can require confirmation, and
+`--force` permits overwrites. There is no `--dry-run` option.
+
+The generated configuration enables `autoupdate` by default. Review it before
+pointing an application at an existing database; migration semantics differ
+between adapters. `--typescript` generates TypeScript models, not an entirely
+TypeScript application; run the generated `npm run build:models` before startup.
 
 #### Calling a REST server with Command Line cURL
 
@@ -100,7 +122,7 @@ Every route answers JSON, or XML with a `.xml` suffix
 
 ### Usage
 
-    $ cjs [options] [dir]
+    $ cjs-rest [options] [dir]
 
 ### Options
 
@@ -152,13 +174,15 @@ An unknown adapter or an api prefix that is not a plain path is refused.
 ### Examples
 
     # create new restful application
-    $ cjs -i Test -a mysql --pug
+    $ cjs-rest -i Test -a mysql --pug
 
     # create model
-    $ cjs -g Post active:bool name:string desc:text created:date
+    $ cjs-rest -g Post active:bool name:string desc:text created:date
 
     # the same application in Docker
-    $ cjs -i Test -a postgres -D && cd Test && docker-compose up
+    $ cjs-rest -i Test -a postgres -D
+    $ cd Test
+    $ docker compose up
 
 ### Routes
 
@@ -218,8 +242,9 @@ With `-a sqlite3` there is a `dbs/` directory for the database file, with
 
 ## Contributing
 
-The tests, the lint and the way a change is made are in
-[CONTRIBUTING.md](./CONTRIBUTING.md); what changed is in
+The tests, lint, published/local core distinction and file map are in
+[CONTRIBUTING.md](./CONTRIBUTING.md)
+and [AGENTS.md](https://github.com/biggora/caminte-generator/blob/master/AGENTS.md); what changed is in
 [CHANGELOG.md](./CHANGELOG.md).
 
 ## CaminteJS Ecosystem

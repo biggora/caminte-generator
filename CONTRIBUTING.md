@@ -1,24 +1,26 @@
 # Contributing to caminte-generator
 
-caminte-generator is its own repository, next to `caminte`, `caminte-cli` and
-`connect-caminte`.
+caminte-generator is an independent repository; no sibling checkout is
+required for its default tests. See [AGENTS.md](https://github.com/biggora/caminte-generator/blob/master/AGENTS.md) for a file map.
+Use `cjs-rest` for this tool and `caminte` for caminte-cli; both still register `cjs`.
 
 ## Getting started
 
 Working on the repository needs Node.js 20.19 or newer (the package runs on
-Node.js 18 or newer), npm and bash.
+Node.js 18 or newer) and npm. POSIX shell examples below use bash;
+PowerShell examples are included for the local-core environment variable.
 
 ```bash
 git clone https://github.com/biggora/caminte-generator.git
 cd caminte-generator
-npm install
+npm ci
 ```
 
 ## Before you open a pull request
 
 ```bash
 npm run lint      # ESLint; it must end without an error
-npm test          # 198 tests
+npm test          # unit, generation and application boot tests; inspect skips
 ```
 
 One of the tests generates an application, installs its dependencies and
@@ -29,6 +31,56 @@ variable `CAMINTE_NPM`.
 The application that test starts installs `caminte@^1.0.0` from npm. To
 test against unreleased local changes in `caminte`, set `CAMINTE_CORE` to
 the path of your local `caminte` checkout.
+
+These are different checks. Run the default case with CAMINTE_CORE unset;
+then, if needed, opt into a local core:
+
+```bash
+# POSIX shell, from this repository
+CAMINTE_CORE=/absolute/path/to/caminte npm test
+```
+
+```powershell
+$env:CAMINTE_CORE = 'C:\absolute\path\to\caminte'
+npm test
+Remove-Item Env:CAMINTE_CORE
+```
+
+The test packs that checkout and installs its archive into the generated
+application. The source-tree CI test job sets CAMINTE_CORE to check this
+local-core path; the separate package job uses published dependencies.
+On Node 24 and later the existing boot test skips without
+CAMINTE_CORE, based on an outdated publication assumption. Inspect the
+pending count; a skipped boot test does not confirm published-core startup.
+That condition is recorded here, not changed by this documentation update.
+
+Initialization itself does not install dependencies. To check a generated
+application, run `npm install` inside it, generate a model and start it.
+TypeScript models additionally need the generated `npm run build:models`.
+There is no dry-run option; use temporary directories for examples.
+
+## Baseline and archive contents
+
+Record `git rev-parse HEAD`, `node --version` and `npm --version` inside this
+repository; a version manager can select a different Node version there.
+Record the core mode and test skips. See the
+[December 2026 baseline](https://github.com/biggora/caminte-generator/blob/master/docs/maintenance/baseline-2026-12-16.md) for the
+original run, including the generated application startup result.
+
+`npm pack --dry-run --json --ignore-scripts` lists publishable files.
+The package includes templates and this contribution guide; historical
+reports, agent instructions and test tooling remain repository-only.
+
+From a source checkout, run `node scripts/check-package.js`. It installs a
+real archive into a new temporary project, checks documentation and links,
+checks `cjs-rest`, generates a SQLite application and model, installs its
+ordinary npm dependencies, starts `bin/www` and exercises `/health` and REST
+create/list requests. Unlike the older source-tree boot test, this check
+does not skip on Node 24 and does not substitute CAMINTE_CORE. It needs npm,
+network access and a working native SQLite installation. CI and publishing
+run it separately from the local-core tests. Successful projects are removed;
+failed projects are retained with their path printed. A nonstandard npm
+layout can use `npm exec -- node scripts/check-package.js`.
 
 ## Templates
 
@@ -50,7 +102,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 ## Reporting issues
 
 Name the Node.js version, the caminte-generator version and the options you
-gave to `cjs`, and show the smallest command that shows the problem.
+gave to `cjs-rest`, and show the smallest command that shows the problem.
 
 ## License
 
