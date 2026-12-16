@@ -11,6 +11,16 @@ instead when adding scaffolding to an existing project.
 The generator accepts the core's Node adapters and aliases listed below.
 Database features and migration behavior depend on the adapter.
 
+### Usage examples
+
+[caminte-examples](https://github.com/biggora/caminte-examples) provides runnable
+applications and usage recipes for the CaminteJS ecosystem. The
+[REST application recipe](https://github.com/biggora/caminte-examples/blob/main/docs/recipes/caminte-generator.md)
+walks through `cjs-rest` initialization, dependency installation, model generation,
+SQLite preparation and HTTP CRUD. The repository also contains an
+[Express project notebook](https://github.com/biggora/caminte-examples/tree/main/examples/express-api)
+whose models were scaffolded with this generator and extended with validation.
+
 ### Supported adapters:
 
 The bundled `lib/adapter-registry.json` includes the core's `capabilities`
