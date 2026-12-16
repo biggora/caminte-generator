@@ -1,4 +1,4 @@
-// Sync names, aliases and driver packages from a reviewed caminte checkout.
+// Sync the complete registry, including capabilities, from a reviewed caminte checkout.
 // Driver version ranges remain an explicit scaffolding policy in driver-versions.json.
 const fs = require('node:fs');
 const path = require('node:path');

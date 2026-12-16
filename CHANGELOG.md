@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Include core adapter capabilities in the registry snapshot, synchronization
+  checks and archive tests; retain existing commands and generated APIs.
+
 - Derive Node adapter names, aliases, driver dependencies and help from a
   bundled snapshot of the caminte registry, with an explicit sync script and
   CI drift check. Preserve existing commands and driver version ranges.

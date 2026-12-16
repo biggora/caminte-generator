@@ -89,6 +89,9 @@ async function check() {
     assert.match(npm(['exec', '--no', '--', 'cjs-rest', '--help']), /--generate/);
     assert.match(node([executable, '--help']), /postgresql/);
     assert.equal(require(path.join(installed, 'lib/adapters')).adapterPackage('ARANGODB').npm, 'arangojs');
+    const registry = require(path.join(installed, 'lib/adapter-registry.json'));
+    assert.equal(registry.http.capabilities.runtime, 'browser');
+    assert.equal(registry.cassandra.capabilities.automigrate, 'drop-and-recreate-tables');
     node([executable, '--init', 'application', '--adapter', 'SQLITE']);
     const application = path.join(consumer, 'application');
     assert.match(fs.readFileSync(path.join(application, '.env'), 'utf8'), /DB_DRIVER=sqlite3/);

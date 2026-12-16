@@ -91,6 +91,12 @@ are shipped in the npm archive; no sibling checkout or new core release is
 needed at runtime. Version ranges live separately in `lib/driver-versions.json`
 because the core registry does not specify versions.
 
+The snapshot also includes `capabilities` (runtime, transactions, raw queries,
+migration effects and schema checks). These describe Caminte operations, not
+all driver features. Synchronization and its drift check copy and compare the
+complete entries; keep these fields when updating names or driver packages.
+The core's adapter guide documents the field values and behavior tests.
+
 After reviewing a core registry update, run from this repository:
 
 ```bash

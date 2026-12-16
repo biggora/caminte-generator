@@ -43,6 +43,10 @@ current boot test skips without `CAMINTE_CORE`.
 
 ## Change recipes and constraints
 
+- Registry snapshots retain `capabilities` as well as names and drivers.
+  Copy the complete core registry with the sync script; consult the core's
+  generated adapter guide for migration effects and API limitations.
+
 - Keep CommonJS and the surrounding style.
 - For a generated-file change, update its template, placeholder replacement
   in `bin/cjs` if needed, and `test/generator.test.js`.

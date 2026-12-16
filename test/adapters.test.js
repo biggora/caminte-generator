@@ -32,6 +32,20 @@ describe('core adapter contract', function () {
         assert.match(adapters.help(), /http.*browser/i);
     });
 
+    it('ships capability metadata without requiring database drivers', function () {
+        Object.keys(registry).forEach(function (name) {
+            var capabilities = registry[name].capabilities;
+            assert.ok(capabilities, name);
+            assert.equal(adapters.isSupported(name), capabilities.runtime === 'node');
+            assert.equal(typeof capabilities.transactions, 'boolean');
+            assert.equal(typeof capabilities.rawQuery, 'boolean');
+            assert.equal(typeof capabilities.autoupdate, 'string');
+            assert.equal(typeof capabilities.automigrate, 'string');
+            assert.equal(typeof capabilities.isActual, 'boolean');
+        });
+        assert.equal(registry.cassandra.capabilities.automigrate, 'drop-and-recreate-tables');
+    });
+
     it('checks a snapshot against a core checkout and detects drift', function () {
         var base = fs.realpathSync(os.tmpdir());
         var temporary = fs.mkdtempSync(path.join(base, 'caminte-registry-'));
@@ -56,6 +70,11 @@ describe('core adapter contract', function () {
             assert.notEqual(sync(['--check']).status, 0);
             assert.equal(sync([]).status, 0);
             assert.equal(sync(['--check']).status, 0);
+            changed.postgres.capabilities.transactions = !changed.postgres.capabilities.transactions;
+            fs.writeFileSync(source, JSON.stringify(changed));
+            assert.notEqual(sync(['--check']).status, 0);
+            assert.equal(sync([]).status, 0);
+            assert.deepEqual(JSON.parse(fs.readFileSync(path.join(temporary, 'lib/adapter-registry.json'))), changed);
             changed.postgres.driver = 'unreviewed-driver';
             fs.writeFileSync(source, JSON.stringify(changed));
             var missing = sync([]);

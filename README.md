@@ -12,6 +12,11 @@ The generator accepts the core's Node adapters and aliases listed below.
 Database features and migration behavior depend on the adapter.
 
 ### Supported adapters:
+
+The bundled `lib/adapter-registry.json` includes the core's `capabilities`
+metadata for runtime, transactions, raw queries and migrations. See the
+[core adapter guide](https://github.com/biggora/caminte/blob/master/docs/adapters.md#what-every-adapter-has)
+for the field definitions. Metadata does not change generated application APIs.
 | Canonical adapter | Aliases | npm driver |
 |---|---|---|
 | `memory` | | None |
